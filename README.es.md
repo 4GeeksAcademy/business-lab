@@ -28,6 +28,18 @@ Este repositorio es la **plantilla de inicio** para los proyectos transversales.
 5. **Empieza a implementar** en la carpeta correcta — no tires todo en la raíz.
 6. **Documenta** lo que añadas: cada app, servicio, agente o pipeline nuevo lleva subcarpeta + README.
 
+### Hito Nexova: Fundamentos de Programación (TypeScript)
+
+Para reproducir las comprobaciones de `feature/domain-models`, usa Node.js **v22.15.0** (incluye `--experimental-strip-types`) y npm **9.8.1**. Instala las dependencias bloqueadas y ejecuta las comprobaciones desde la raíz:
+
+```bash
+npm ci
+npm run typecheck
+npm test
+```
+
+`npm test` ejecuta las suites nativas de Node para validaciones, colecciones/búsquedas y transformaciones. No requiere instalar un runner de tests adicional.
+
 ---
 
 ## Cómo entender este monorepo

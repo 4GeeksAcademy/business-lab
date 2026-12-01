@@ -1,0 +1,14 @@
+{
+  "name": "business-lab",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:validations && npm run test:collections-search && npm run test:transformations",
+    "typecheck": "tsc --noEmit",
+    "test:validations": "node --experimental-strip-types --test tests/validations.test.mjs",
+    "test:collections-search": "node --experimental-strip-types --test tests/collections-search.test.mjs",
+    "test:transformations": "node --experimental-strip-types --test tests/transformations.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

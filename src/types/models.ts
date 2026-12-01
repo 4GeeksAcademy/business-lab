@@ -1,46 +1,63 @@
-export interface Client {
-	id: string;
-	name: string;
-	taxId: string;
-}
-
-export type ClientRequestContact =
-	| { email: string; phone?: string }
-	| { email?: string; phone: string };
-
-export interface ClientRequest {
-	id: string;
-	clientId: string;
-	contact: ClientRequestContact;
-}
-
-export interface GrossAnnualSalaryRangeEur {
-	minimumGrossAnnualEur: number;
-	maximumGrossAnnualEur: number;
-}
-
-export interface Vacancy {
-	id: string;
-	clientRequestId: string;
-	title: string;
-	positionsToFill: number;
-	salaryRange: GrossAnnualSalaryRangeEur;
-}
-
 export interface Candidate {
 	id: string;
 	fullName: string;
+	email: string;
+	phone: string;
+	yearsOfExperience: number;
+	skills: string[];
+	englishLevel: EnglishLevel;
+	seniority: SeniorityLevel;
+	currentSalary: number;
+	expectedSalary: number;
+	availability: AvailabilityStatus;
+	location: string;
+	remoteOnly: boolean;
+	status: CandidateStatus;
 }
 
-export type ApplicationStatus =
-	| "underReview"
-	| "finalist"
-	| "hired"
-	| "rejected";
+export type EnglishLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "Native";
 
-export interface Application {
+export type SeniorityLevel = "Junior" | "Semi-Senior" | "Senior" | "Lead" | "Executive";
+
+export type AvailabilityStatus = "Immediate" | "2 weeks" | "1 month" | "Not available";
+
+export type CandidateStatus = "Active" | "In process" | "Hired" | "Inactive";
+
+export interface Vacancy {
+	id: string;
+	title: string;
+	companyName: string;
+	requiredSkills: string[];
+	preferredSkills: string[];
+	minYearsExperience: number;
+	maxYearsExperience: number;
+	requiredEnglishLevel: EnglishLevel;
+	requiredSeniority: SeniorityLevel;
+	salaryRangeMin: number;
+	salaryRangeMax: number;
+	isRemote: boolean;
+	location: string;
+	status: VacancyStatus;
+}
+
+export type VacancyStatus = "Open" | "In progress" | "Closed" | "On hold";
+
+export interface SelectionProcess {
 	id: string;
 	candidateId: string;
 	vacancyId: string;
-	status: ApplicationStatus;
+	stage: ProcessStage;
+	score: number;
+	notes: string;
+	createdAt: Date;
+	updatedAt: Date;
 }
+
+export type ProcessStage =
+	| "Screening"
+	| "Interview"
+	| "Technical test"
+	| "Final interview"
+	| "Offer"
+	| "Rejected"
+	| "Hired";
