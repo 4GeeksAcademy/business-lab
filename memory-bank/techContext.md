@@ -72,3 +72,37 @@ Este diseño se aprobó en conversación y se implementó en la primera versión
 ## Decisiones aún pendientes
 
 El framework final del backoffice, la tecnología del backend más allá de la recomendación de plantilla, la base de datos, autenticación, integraciones, proveedor/modelo de IA, arquitectura interna de agentes y despliegue no están decididos por este hito. Deben definirse cuando corresponda y registrarse sin confundirlos con el estado actual.
+
+## Hito 2: modelos TypeScript de selección
+
+La fuente específica del hito es el [briefing oficial de Fundamentos de Programación](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/contexts/02-coding-fundamentals/nexova-BRIEFING.es.md), que complementa el contexto general y prevalece para los modelos y funciones de esta actividad. `src/types/models.ts` define las interfaces `Candidate`, `Vacancy` y `SelectionProcess` y sus uniones literales según sus campos, tipos y valores oficiales. Las reglas de validación del briefing pertenecen a las futuras utilidades; las interfaces por sí solas no las aplican.
+
+**Estado inicial (fase 1, histórico):** se añadió TypeScript como única dependencia de desarrollo, `tsconfig.json` estricto, `package-lock.json` y `npm run typecheck`. En ese momento las funciones requeridas aún estaban pendientes; esa descripción no representa el estado actual.
+
+**Estado actual:** están implementadas las 18 funciones del briefing en `src/utils/validations.ts`, `collections.ts`, `search.ts` y `transformations.ts`, con cobertura de pruebas en `tests/`. `package.json` ofrece `npm test` para las tres suites y `npm run typecheck` para TypeScript. La ejecución está comprobada con Node v22.15.0 y npm 9.8.1; se requiere Node con soporte de `--experimental-strip-types` (Node 22.6+), y npm para `npm ci`.
+
+En el primer commit de `feature/domain-models` se habían propuesto `Client`, `ClientRequest`, `ClientRequestContact`, `GrossAnnualSalaryRangeEur`, `Application` y `ApplicationStatus`, con un modelo de vacante basado en request y salarios EUR. La búsqueda de referencias en los archivos rastreados no encontró consumidores fuera de `src/types/models.ts`; por eso se retiraron de la implementación activa al alinear los modelos al briefing, preservando el commit histórico en Git. No se adoptan como requisito actual y solo podrían reconsiderarse como propuestas futuras con una necesidad confirmada.
+
+### Validaciones del hito
+
+`src/utils/validations.ts` implementa las tres funciones autorizadas: `validateCandidate`, `validateVacancy` e `isValidEmail`, con sus firmas oficiales y mensajes en castellano. Las validaciones de candidato aplican el intervalo inclusivo de 0–50 años, salarios positivos, al menos una habilidad, formato básico de email y teléfono no vacío. Las vacantes requieren habilidad, experiencia mínima no negativa, máximos no inferiores a mínimos y salarios positivos con máximo no inferior al mínimo. Los campos numéricos comprobados deben ser finitos; se acumulan errores y no se mutan los datos.
+
+Como higiene de entrada ante cadenas vacías/espacios, email y teléfono se recortan para evaluar contenido; las listas de habilidades deben contener al menos un elemento no vacío tras recorte. Esto no añade restricciones sobre el negocio más allá de los requisitos de presencia documentados. El email conserva una comprobación deliberadamente básica (un `@`, texto a ambos lados y punto posterior en el dominio), no una implementación RFC.
+
+`npm run test:validations` ejecuta `tests/validations.test.mjs` con `node --experimental-strip-types`, usando el soporte nativo de Node y sin instalar paquetes de prueba. Cubre ejemplos válidos, límites y rangos, datos numéricos no finitos, entradas vacías, acumulación, email y ausencia de mutación.
+
+### Colecciones y búsquedas del hito
+
+`src/utils/collections.ts` implementa cinco operaciones: filtros por habilidades, seniority y disponibilidad; ordenamiento ascendente/descendente por salario esperado y experiencia. El filtro de habilidades requiere todas las requeridas y compara ignorando mayúsculas/minúsculas; al no haber requisitos, `every` considera coincidente a cada candidato. Los filtros mantienen el orden relativo de entrada. Los ordenamientos usan copias y conservan la entrada.
+
+`src/utils/search.ts` implementa búsquedas lineales por ID y email, con `null` cuando no hay coincidencia. La comparación de email ignora mayúsculas/minúsculas. La anterior discrepancia queda resuelta tras consultar las fuentes originales en el mismo commit de referencia `ae89516d48ad892bc0dbe4f93d75d9245f1a9db2`: ambas versiones oficiales contienen la regla — «Email comparison should be case-insensitive» (`nexova-BRIEFING.en.md`) y «La comparación de email debe ser case-insensitive» (`nexova-BRIEFING.es.md`). URLs: [briefing inglés](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/ae89516d48ad892bc0dbe4f93d75d9245f1a9db2/content/contexts/02-coding-fundamentals/nexova-BRIEFING.en.md) y [briefing español](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/ae89516d48ad892bc0dbe4f93d75d9245f1a9db2/content/contexts/02-coding-fundamentals/nexova-BRIEFING.es.md). La búsqueda binaria usa `expectedSalary` en el array ascendente dado, retorna índice o `-1`; con salarios duplicados devuelve el que encuentre el algoritmo, como permite el briefing.
+
+`npm run test:collections-search` ejecuta pruebas nativas de Node sobre los datos oficiales y casos límite, sin dependencias nuevas. Cubre listas vacías, habilidades completas/parciales e insensibles a caso, múltiples disponibilidades, ambos sentidos de ordenación, salarios repetidos, búsquedas lineales y binaria, y no mutación.
+
+### Scoring y agregaciones
+
+`src/utils/transformations.ts` implementa las siete firmas oficiales de scoring, ranking y reportes. Para `calculateCandidateScore`, el bloque de habilidades se limita a 40 puntos incluyendo las habilidades preferidas; required/preferred y skills de candidato se deduplican con comparación en minúsculas. Experiencia evalúa la distancia desde el límite de rango más cercano; seniority usa el orden `Junior`, `Semi-Senior`, `Senior`, `Lead`, `Executive`, e inglés el orden oficial `A1` a `Native`. El salario compara `expectedSalary`, con los extremos inclusivos y 20% sobre el máximo como límite superior inclusivo. La suma final se limita a 0–100 para datos válidos.
+
+Las decisiones siguientes son interpretaciones provisionales donde la consigna no fija comportamiento: lista de requeridas vacía no obtiene los 40 puntos vacuamente completos; los porcentajes usan habilidades requeridas únicas; una habilidad preferida coincide una sola vez; el desempate de top skills es frecuencia descendente y texto en minúsculas ascendente (comparación ordinal), mientras que `skill` conserva la primera grafía encontrada; `topN <= 0` devuelve lista vacía. El promedio usa `expectedSalary`, y tanto promedio como tasa de procesos Hired redondean a dos decimales y devuelven 0 ante listas vacías. La tasa tiene como denominador todos los procesos, no las vacantes.
+
+`rankCandidatesForVacancy` ordena por score descendente; el sort estable de JavaScript conserva orden original para empates y la función no modifica la lista fuente. Agrupaciones y conteos inicializan todos los valores oficiales, incluso vacíos. `findTopSkills` cuenta candidatos por habilidad normalizada, no repeticiones de una habilidad dentro del mismo candidato.
