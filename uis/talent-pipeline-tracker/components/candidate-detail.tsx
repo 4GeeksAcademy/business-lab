@@ -128,7 +128,7 @@ export default function CandidateDetail({ id, returnTo }: { id: string; returnTo
         {!loading && record && (
           <>
             <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-700">Nexova · Valencia</p>
+              <div className="flex flex-wrap items-center justify-between gap-4"><p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-700">Nexova · Valencia</p><Link href={`/candidates/${encodeURIComponent(id)}/edit?returnTo=${encodeURIComponent(returnTo)}`} className="rounded-lg border border-indigo-700 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50">Editar candidatura</Link></div>
               <h1 className="mt-2 text-3xl font-bold">{record.full_name}</h1>
               <p className="mt-1 text-slate-600">{record.position}</p>
             </header>

@@ -2,6 +2,7 @@ import type {
   CandidateNote,
   CandidateRecord,
   CandidateRecordPatch,
+  CandidateRecordInput,
   NotesResponse,
   RecordsFilters,
   RecordsResponse,
@@ -63,6 +64,20 @@ export function updateRecord(id: string, patch: CandidateRecordPatch) {
   return request<CandidateRecord>(recordPath(id), {
     method: "PATCH",
     body: JSON.stringify(patch),
+  });
+}
+
+export function createRecord(input: CandidateRecordInput) {
+  return request<CandidateRecord>("/records", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function replaceRecord(id: string, input: CandidateRecordInput) {
+  return request<CandidateRecord>(recordPath(id), {
+    method: "PUT",
+    body: JSON.stringify(input),
   });
 }
 

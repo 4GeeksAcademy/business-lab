@@ -49,6 +49,16 @@ export type CandidateRecordPatch =
   | { status: RecordStatus }
   | { stage: RecordStage };
 
+export interface CandidateRecordInput {
+  full_name: string;
+  email: string;
+  phone: string;
+  position: string;
+  linkedin_url: string | null;
+  cv_url: string | null;
+  experience_years: number;
+}
+
 export interface RecordsResponse {
   total: number;
   page: number;

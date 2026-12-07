@@ -151,6 +151,10 @@ export default function RecordsList() {
         </label>
       </div>
 
+      <div className="flex justify-end">
+        <Link href={`/candidates/new?returnTo=${encodeURIComponent(`/${searchParams.toString() ? `?${searchParams.toString()}` : ""}`)}`} className="rounded-lg bg-indigo-700 px-4 py-2 font-medium text-white hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700">Nueva candidatura</Link>
+      </div>
+
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_170px_210px] gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 md:grid">
           <span>Candidata/o</span><span>Puesto</span><span>Estado</span><span>Etapa</span>
