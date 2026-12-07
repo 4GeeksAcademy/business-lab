@@ -24,7 +24,30 @@ export interface CandidateRecord {
   position: string;
   status: RecordStatus;
   stage: RecordStage;
+  phone?: string;
+  linkedin_url?: string | null;
+  cv_url?: string | null;
+  experience_years?: number;
+  notes_count?: number;
+  applied_at?: string;
+  updated_at?: string;
 }
+
+export interface CandidateNote {
+  id: string;
+  record_id: string;
+  content: string;
+  created_at: string;
+}
+
+export interface NotesResponse {
+  data: CandidateNote[];
+  meta: { total: number };
+}
+
+export type CandidateRecordPatch =
+  | { status: RecordStatus }
+  | { stage: RecordStage };
 
 export interface RecordsResponse {
   total: number;

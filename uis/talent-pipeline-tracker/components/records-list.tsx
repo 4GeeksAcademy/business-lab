@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   RECORD_STAGES,
@@ -22,11 +23,18 @@ function validStage(value: string | null): value is RecordStage {
   return RECORD_STAGES.some((stage) => stage === value);
 }
 
-function RecordRow({ record }: { record: CandidateRecord }) {
+function RecordRow({ record, returnTo }: { record: CandidateRecord; returnTo: string }) {
   return (
     <article className="grid gap-3 border-b border-slate-200 px-5 py-5 last:border-0 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_170px_210px] md:items-center">
       <div className="min-w-0">
-        <h2 className="truncate font-semibold text-slate-900">{record.full_name}</h2>
+        <h2 className="truncate font-semibold text-slate-900">
+          <Link
+            href={`/candidates/${encodeURIComponent(record.id)}?returnTo=${encodeURIComponent(returnTo)}`}
+            className="rounded-sm hover:text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+          >
+            {record.full_name}
+          </Link>
+        </h2>
         <p className="truncate text-sm text-slate-500">{record.email}</p>
       </div>
       <p className="text-sm text-slate-700">{record.position}</p>
@@ -154,7 +162,13 @@ export default function RecordsList() {
         )}
         {!loading && !error && result && result.data.length > 0 && (
           <>
-            {result.data.map((record) => <RecordRow key={record.id} record={record} />)}
+            {result.data.map((record) => (
+              <RecordRow
+                key={record.id}
+                record={record}
+                returnTo={`/${searchParams.toString() ? `?${searchParams.toString()}` : ""}`}
+              />
+            ))}
           </>
         )}
         {!loading && !error && result && result.total > 0 && (
