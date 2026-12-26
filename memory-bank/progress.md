@@ -1,10 +1,46 @@
 # Progreso del proyecto
 
+## Estado actual de `feature/domain-models` — cierre del hito
+
+Las fases históricas documentadas abajo culminaron en la implementación de modelos, las 18 funciones del briefing y 20 pruebas. La fase final añadió defensas para `null`, `undefined`, objetos no válidos y tipos inesperados en los campos inspeccionados por las validaciones. `salaryRangeMax` se comprueba explícitamente como número finito y positivo, además de no ser inferior al mínimo. Se añadieron pruebas únicamente para esos casos de fallo reproducibles. También se retiró la constante sin uso `CANDIDATE_STATUSES`.
+
+La discrepancia del email queda resuelta mediante consulta de las fuentes originales en el commit oficial `ae89516d48ad892bc0dbe4f93d75d9245f1a9db2`: las versiones inglesa y española indican `case-insensitive`. `findCandidateByEmail` compara ignorando mayúsculas/minúsculas y las pruebas cubren varias combinaciones. Evidencia y URLs están en `techContext.md`.
+
+Para reproducir: Node v22.15.0 y npm 9.8.1 fueron usados en la verificación final; ejecutar `npm ci`, `npm run typecheck` y `npm test`. El comando agregado ejecuta las tres suites sin dependencias de test adicionales. No se instalaron paquetes durante la fase final. Resultados de ejecución se registran en el cierre de esta fase al completar las comprobaciones.
+
+Las interpretaciones provisionales de scoring/reportes permanecen documentadas en `techContext.md` y no se alteraron. Validación final observada: `npm test` pasó 21/21 (5 validaciones, 6 colecciones/búsquedas, 10 transformaciones), `npm run typecheck` pasó y `git diff --check` pasó. Node mostró sus avisos experimentales y de detección de módulo; fueron no bloqueantes. La comprobación de alcance dejó cambios solo en README español, memory bank y artefactos TypeScript/config/tests del hito; no aparecen archivos protegidos, UI ni cambios staged. No se instalaron dependencias ni se creó commit, push o merge.
+
 ## Alcance de `feature/agent-memory-bank`
 
 Esta rama se prepara para entregar exclusivamente el hito 2 de infraestructura de agentes. Incluye documentación de Nexova y del flujo de trabajo, los tres archivos mínimos del memory bank, una regla con alcance explícito y una skill verificable. Conserva los README de la plantilla y los README específicos de website/backoffice; no conserva los esqueletos de aplicaciones ni la configuración adelantada de workspace.
 
 `CONTEXT.md`, `CONTEXT.es.md` y `company-choice.md` no se modifican. El briefing completo en `CONTEXT.md` es la referencia. Se registra sin resolver la contradicción entre Megan Clarke y Marcos Ibáñez como responsables de Ventas.
+
+## Hito 2: Fundamentos de Programación con TypeScript — primera fase (histórico)
+
+Trabajo autorizado en `feature/domain-models`, limitado a alinear los modelos de dominio con el [briefing oficial específico](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/contexts/02-coding-fundamentals/nexova-BRIEFING.es.md), establecer comprobación TypeScript y documentar decisiones. Se actualizaron `src/types/models.ts` con `Candidate`, `Vacancy`, `SelectionProcess` y las uniones oficiales. Las antiguas interfaces Client/ClientRequest y Application no tenían referencias en otros archivos rastreados; se retiraron del estado actual, conservando el commit previo en la historia Git. Se registran como propuestas históricas/futuras, no como requisitos vigentes.
+
+Se añadió TypeScript como única dependencia de desarrollo, con `package.json`, `package-lock.json`, `tsconfig.json` estricto y `npm run typecheck`. En esta fase no se implementan las 18 funciones de utilidades ni se añaden funcionalidades de otros hitos. `npm run typecheck` terminó correctamente y `git diff --check` no reportó errores. Se revisó el diff de los archivos rastreados; package metadata y configuración nuevos se verificaron también en el árbol local.
+
+## Hito 2: Fundamentos de Programación con TypeScript — segunda fase (histórico)
+
+En `src/utils/validations.ts` se implementaron exclusivamente las tres validaciones autorizadas (`validateCandidate`, `validateVacancy`, `isValidEmail`), conservando sus firmas oficiales. Se acumulan errores con mensajes en castellano, se comprueba finitud de valores numéricos, se tratan cadenas/elementos de habilidades vacíos o con espacios y no se mutan las entradas. Se mantuvo el email como comprobación de formato básico y no se añadieron condiciones empresariales fuera del briefing. No se implementaron colecciones, búsquedas, scoring ni agregaciones.
+
+Se añadieron `tests/validations.test.mjs` y el script `npm run test:validations`, sin instalar dependencias. Las pruebas cubren los objetos de ejemplo, límites de experiencia, rangos inválidos, NaN/Infinity, entradas vacías, errores acumulados y no mutación. Resultado observado: 4 pruebas aprobadas, 0 fallidas. `npm run typecheck` también terminó correctamente. Node muestra avisos de que el strip de tipos es experimental y de detección de módulo; no afectan el resultado. La revisión de `git diff --check` y diff final queda registrada al cerrar esta fase.
+
+## Hito 2: Fundamentos de Programación con TypeScript — tercera fase (histórico)
+
+En `src/utils/collections.ts` se añadieron filtros por habilidades, seniority y disponibilidad, además de ordenamientos por salario esperado y experiencia. El filtro de habilidades exige todas las habilidades y no distingue mayúsculas/minúsculas. Los ordenamientos devuelven copias y no modifican el array original. En `src/utils/search.ts` se añadieron búsquedas lineales por ID/email y búsqueda binaria real sobre salario esperado ascendente. Las búsquedas lineales devuelven `null`, la binaria `-1` si no encuentra. **Nota histórica:** en la tercera fase se mantuvo inicialmente la comparación exacta por una instrucción entonces vigente; la revisión posterior de ambas fuentes originales confirmó que el briefing exige `case-insensitive`, y la implementación y pruebas se corrigieron en el cierre del hito. No se añadieron scoring, ranking ni agregaciones.
+
+La suite `tests/collections-search.test.mjs` y el script `npm run test:collections-search` usan Node integrado, sin nuevas dependencias. Incluyen los datos oficiales, arrays vacíos, filtros de habilidades completos/parciales, caso, múltiples disponibilidades, orden ascendente/descendente, repetidos, búsquedas en extremos/centro/array unitario y preservación de entrada. Resultado de aquella fase: 6 pruebas de colecciones/búsquedas aprobadas, 0 fallidas; las 4 pruebas previas de validaciones también se repitieron y aprobaron. `npm run typecheck`, `git diff --check` y los diagnósticos del editor terminaron sin errores. Node emitió avisos de funcionalidades experimentales/detección de módulos, sin afectar los resultados. **Aclaración posterior:** la interpretación case-sensitive y la supuesta discrepancia descritas en el registro original fueron superadas al consultar las dos fuentes originales del mismo commit; ambas indican case-insensitive. La búsqueda actual y las pruebas se alinean con ello; véase la resolución documentada arriba y en `techContext.md`.
+
+## Hito 2: Fundamentos de Programación con TypeScript — cuarta fase (histórico)
+
+Se implementaron en `src/utils/transformations.ts` las siete funciones autorizadas: scoring, ranking, agrupación por seniority, conteo por estado, salario esperado promedio, habilidades más frecuentes y tasa de procesos contratados. El ranking ordena por puntaje descendente y conserva el orden de entrada en empates, sin mutar la lista. Los reportes incluyen todos los niveles/estados oficiales. Las habilidades se cuentan una vez por candidato y se comparan sin distinguir mayúsculas; los empates de `findTopSkills` se resuelven por nombre normalizado ascendente. No se añadieron dependencias.
+
+La distribución del scoring sigue las reglas concretadas por la usuaria. Interpretaciones no fijadas por la consigna quedan como decisiones provisionales: habilidades requeridas vacías aportan 0 puntos base (las preferidas aún pueden aportar, con bloque limitado a 40); porcentajes de habilidades se calculan sobre valores únicos normalizados; distancia de experiencia se mide desde el extremo más cercano del rango; seniority adyacente se determina por el orden de la unión oficial; el tope salarial de 20% es inclusivo respecto del máximo; la grafía de una habilidad top es la primera variante encontrada y el desempate usa su minúscula; `topN` negativo o cero devuelve lista vacía.
+
+Se añadió `tests/transformations.test.mjs` y `npm run test:transformations`. Los resultados esperados de los candidatos oficiales (82, 10 y 100) se desglosaron manualmente por componente y se contrastaron por sumas independientes. La primera ejecución detectó expectativas incorrectas en tres aserciones de prueba (no fallos de implementación); se corrigieron para reflejar el desglose, el límite inclusivo de dos años y el desempate alfabético documentado. Validación final: 10/10 pruebas de transformaciones, 6/6 de colecciones/búsquedas y 4/4 de validaciones aprobadas; `npm run typecheck` y `git diff --check` terminaron correctamente. Node emitió avisos de strip experimental y detección de módulo, sin afectar las pruebas.
 
 ## Actividad de sitio web público
 
